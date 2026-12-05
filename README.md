@@ -1,10 +1,10 @@
 # csMath
 
-Fonctions élémentaires sur les `csReal` et les `csComplex` de [csArithmetic](https://github.com/Phil467/csArithmetic), édition Opt-13. Les racines passent par Newton. Les arguments sont en radians.
+Fonctions élémentaires sur les `csReal` et les `csComplex` de [csArithmetic](https://github.com/Phil467/csArithmetic), édition Opt-13. Les racines passent par la racine entière de Newton : les bits connus doublent à chaque pas, et chaque pas ne divise qu'une tranche du nombre. Les arguments sont en radians.
 
 La version publiée ici est [v1](v1).
 
-Les fonctions de calcul sont dans le namespace `CSMATH`. Les utilitaires sont dans `CSMATH::CSMUTILS`. Les corps sont dans l'en-tête et forcés en inline : inclure `csMath.h` suffit pour les appeler. `csMath.inl` doit rester à côté de `csMath.h`.
+Les fonctions de calcul sont dans le namespace `CSMATH`. Les utilitaires sont dans `CSMATH::CSMUTILS`. Les corps sont dans l'en-tête et forcés en inline : inclure `csMath.h` suffit pour les appeler.
 
 La précision est celle des réels, `realPrecision()`, plus le supplément porté par l'argument. Un réel non défini (racine paire d'un négatif, logarithme d'un nombre non positif) vaut zéro. Le même nombre, vu comme un complexe, suit la branche principale.
 
@@ -20,8 +20,7 @@ Chaque fonction existe pour `csReal` et pour `csComplex`, sauf `pi`, `e` et `hyp
 
 | Chemin | Rôle |
 |---|---|
-| [v1/csMath.h](v1/csMath.h) | Déclarations |
-| [v1/csMath.inl](v1/csMath.inl) | Corps inline |
+| [v1/csMath.h](v1/csMath.h) | Déclarations et corps inline |
 | [v1/csMath.cpp](v1/csMath.cpp) | Ancre quelques copies hors ligne dans la bibliothèque |
 | [v1/tests/csMathSmoke.cpp](v1/tests/csMathSmoke.cpp) | Essai de fumée |
 | [v1/lib/windows/libcsMath.a](v1/lib/windows/libcsMath.a) | Archive statique MinGW UCRT64 |
@@ -33,7 +32,7 @@ Les archives sont petites. Le calcul est dans l'en-tête. L'archive garde une co
 
 ## Compilation
 
-Il faut les en-têtes et la bibliothèque de csArithmetic Opt-13 (`csArithmetic.h`, `csArithmeticOpt13.h`). Les deux en-têtes de csMath se placent dans le même dossier.
+Il faut les en-têtes et la bibliothèque de csArithmetic Opt-13 (`csArithmetic.h`, `csArithmeticOpt13.h`). L'en-tête `csMath.h` se place à côté du source.
 
 Pour l'archive statique, définir `CSARITHMETIC_STATIC` et `CSMATH_STATIC` avant les en-têtes.
 

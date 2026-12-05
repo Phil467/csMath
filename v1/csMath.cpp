@@ -1,6 +1,6 @@
 #include "csMath.h"
 
-/* Garde une copie hors ligne dans la bibliothèque. L'appelant, lui, reçoit le corps inline. */
+/* Keeps an out-of-line copy in the library. The caller still receives the inline body. */
 __attribute__((used))
 static void csMathKeepSymbols()
 {
