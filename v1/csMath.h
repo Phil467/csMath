@@ -7,7 +7,7 @@
  * Real roots use Newton iteration. The complex square root is built on those roots.
  * The complex n-th root also uses Newton iteration, on the principal branch.
  * Precision is the real precision, realPrecision(), plus any extra digits carried by the argument.
- * An undefined real (even root of a negative, logarithm of a non-positive) is zero.
+ * Each thread has its own precision. Division by zero and a real outside its domain raise CSARITHMETIC::csError.
  * The same number, read as a complex, follows the principal branch.
  */
 
@@ -39,7 +39,7 @@ namespace CSMATH {
 
 /**
  * @brief Computes the square root.
- * A negative or zero value yields zero.
+ * Zero yields zero. A negative value raises CSARITHMETIC::csError.
  * @param a Real.
  * @return Square root.
  */
@@ -67,7 +67,7 @@ CS_FORCE_INLINE csReal cbrt(const csReal& a);
 CS_FORCE_INLINE csComplex cbrt(const csComplex& a);
 /**
  * @brief Computes the n-th root.
- * A zero order yields zero. A negative order inverts the result. An even root of a negative yields zero.
+ * A zero order or an even root of a negative raises CSARITHMETIC::csError. A negative order inverts the result.
  * @param a Real.
  * @param n Order of the root.
  * @return n-th root.
@@ -107,21 +107,21 @@ CS_FORCE_INLINE csReal cos(const csReal& a);
 CS_FORCE_INLINE csComplex cos(const csComplex& a);
 /**
  * @brief Computes the tangent.
- * A zero cosine yields zero.
+ * A zero cosine raises CSARITHMETIC::csError.
  * @param a Argument, in radians.
  * @return Tangent.
  */
 CS_FORCE_INLINE csReal tan(const csReal& a);
 /**
  * @brief Computes the tangent.
- * A zero cosine yields zero.
+ * A zero cosine raises CSARITHMETIC::csError.
  * @param a Argument, in radians.
  * @return Tangent.
  */
 CS_FORCE_INLINE csComplex tan(const csComplex& a);
 /**
  * @brief Computes the arcsine.
- * An argument outside [-1, 1] yields zero.
+ * An argument outside [-1, 1] raises CSARITHMETIC::csError.
  * @param a Real.
  * @return Arcsine, in radians.
  */
@@ -135,7 +135,7 @@ CS_FORCE_INLINE csReal asin(const csReal& a);
 CS_FORCE_INLINE csComplex asin(const csComplex& a);
 /**
  * @brief Computes the arccosine.
- * An argument outside [-1, 1] yields zero.
+ * An argument outside [-1, 1] raises CSARITHMETIC::csError.
  * @param a Real.
  * @return Arccosine, in radians.
  */
@@ -190,14 +190,14 @@ CS_FORCE_INLINE csReal exp(const csReal& a);
 CS_FORCE_INLINE csComplex exp(const csComplex& a);
 /**
  * @brief Computes the natural logarithm.
- * A negative or zero value yields zero.
+ * A negative or zero value raises CSARITHMETIC::csError.
  * @param a Real.
  * @return Natural logarithm.
  */
 CS_FORCE_INLINE csReal ln(const csReal& a);
 /**
  * @brief Computes the natural logarithm on the principal branch.
- * A strictly positive real uses the real logarithm. Zero yields zero.
+ * A strictly positive real uses the real logarithm. Zero raises CSARITHMETIC::csError.
  * @param a Complex.
  * @return Natural logarithm.
  */
@@ -218,35 +218,35 @@ CS_FORCE_INLINE csReal log(const csReal& a);
 CS_FORCE_INLINE csComplex log(const csComplex& a);
 /**
  * @brief Computes the common logarithm.
- * A negative or zero value yields zero.
+ * A negative or zero value raises CSARITHMETIC::csError.
  * @param a Real.
  * @return Common logarithm.
  */
 CS_FORCE_INLINE csReal log10(const csReal& a);
 /**
  * @brief Computes the common logarithm on the principal branch.
- * Zero yields zero.
+ * Zero raises CSARITHMETIC::csError.
  * @param a Complex.
  * @return Common logarithm.
  */
 CS_FORCE_INLINE csComplex log10(const csComplex& a);
 /**
  * @brief Computes the base-2 logarithm.
- * A negative or zero value yields zero.
+ * A negative or zero value raises CSARITHMETIC::csError.
  * @param a Real.
  * @return Base-2 logarithm.
  */
 CS_FORCE_INLINE csReal log2(const csReal& a);
 /**
  * @brief Computes the base-2 logarithm on the principal branch.
- * Zero yields zero.
+ * Zero raises CSARITHMETIC::csError.
  * @param a Complex.
  * @return Base-2 logarithm.
  */
 CS_FORCE_INLINE csComplex log2(const csComplex& a);
 /**
  * @brief Raises a real to a real power.
- * Zero to the power zero is one. A negative base with a non-integer exponent yields zero.
+ * Zero to the power zero is one. A negative base with a non-integer exponent raises CSARITHMETIC::csError.
  * @param a Base.
  * @param b Exponent.
  * @return Power.
@@ -294,7 +294,7 @@ CS_FORCE_INLINE csComplex cosh(const csComplex& a);
 CS_FORCE_INLINE csReal tanh(const csReal& a);
 /**
  * @brief Computes the hyperbolic tangent.
- * A zero hyperbolic cosine yields zero.
+ * A zero hyperbolic cosine raises CSARITHMETIC::csError.
  * @param a Complex.
  * @return Hyperbolic tangent.
  */
@@ -609,8 +609,10 @@ CS_FORCE_INLINE csReal ipowReal(csReal base, csReal exp)
 CS_FORCE_INLINE csReal newtonRoot(csReal mag, long n, int places)
 {
   mag.precision = 0;
-  if (n < 2 || mag.isZero() || mag.negativeSign())
+  if (n < 2 || mag.isZero())
     return csReal(0L);
+  if (mag.negativeSign())
+    CSARITHMETIC::csRaiseDomainError();
   if (places < 1)
     places = 1;
   return CSARITHMETIC::csRealRoot(mag, n, places);
@@ -875,14 +877,14 @@ CS_FORCE_INLINE csReal expAt(csReal x, int places)
  * @brief Computes the natural logarithm of a strictly positive real.
  * @param x Strictly positive real.
  * @param places Number of decimal places.
- * @return Logarithm, or zero when @p x is not strictly positive.
+ * @return Logarithm. A value that is not strictly positive raises CSARITHMETIC::csError.
  */
 CS_FORCE_INLINE csReal lnAt(csReal x, int places)
 {
   PrecRestore restore;
   x.precision = 0;
   if (x.isZero() || x.negativeSign())
-    return csReal(0L);
+    CSARITHMETIC::csRaiseDomainError();
   if (x == csReal(1L))
     return csReal(0L);
   double lead = leadingDouble(x);
@@ -1185,8 +1187,10 @@ CS_FORCE_INLINE csReal sqrt(const csReal& a)
   int places = CSMUTILS::placesOf(a);
   csReal m = a;
   m.precision = 0;
-  if (m.isZero() || m.negativeSign())
+  if (m.isZero())
     return csReal(0L);
+  if (m.negativeSign())
+    CSARITHMETIC::csRaiseDomainError();
   return CSMUTILS::finish(CSMUTILS::newtonRoot(m, 2, places), places, a.precision);
 }
 
@@ -1210,7 +1214,7 @@ CS_FORCE_INLINE csReal root(const csReal& a, long n)
 {
   int places = CSMUTILS::placesOf(a);
   if (n == 0)
-    return csReal(0L);
+    CSARITHMETIC::csRaiseDomainError();
   bool invert = false;
   if (n < 0) {
     invert = true;
@@ -1221,7 +1225,7 @@ CS_FORCE_INLINE csReal root(const csReal& a, long n)
     if (!invert)
       return r;
     if (r.isZero())
-      return r;
+      CSARITHMETIC::csRaiseDivisionByZero();
     CSMUTILS::PrecRestore restore;
     CSARITHMETIC::setRealPrecision(places + 4);
     return CSMUTILS::finish(csReal(1L) / r, places, a.precision);
@@ -1233,15 +1237,17 @@ CS_FORCE_INLINE csReal root(const csReal& a, long n)
   bool neg = m.negativeSign();
   if (neg) {
     if ((n & 1) == 0)
-      return csReal(0L);
+      CSARITHMETIC::csRaiseDomainError();
     m = -m;
   }
   csReal r = CSMUTILS::newtonRoot(m, n, places);
   if (neg)
     r = -r;
   r = CSMUTILS::finish(r, places, a.precision);
-  if (!invert || r.isZero())
+  if (!invert)
     return r;
+  if (r.isZero())
+    CSARITHMETIC::csRaiseDivisionByZero();
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
   return CSMUTILS::finish(csReal(1L) / r, places, a.precision);
@@ -1269,7 +1275,7 @@ CS_FORCE_INLINE csReal tan(const csReal& a)
   csReal s, c;
   CSMUTILS::sinCosAt(a, places, s, c);
   if (c.isZero())
-    return csReal(0L);
+    CSARITHMETIC::csRaiseDivisionByZero();
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
   return CSMUTILS::finish(s / c, places, a.precision);
@@ -1286,7 +1292,7 @@ CS_FORCE_INLINE csReal asin(const csReal& a)
   if (x.isZero())
     return CSMUTILS::finish(csReal(0L), places, a.precision);
   if (x > csReal(1L))
-    return csReal(0L);
+    CSARITHMETIC::csRaiseDomainError();
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
   csReal under = csReal(1L) - x * x;
@@ -1311,7 +1317,7 @@ CS_FORCE_INLINE csReal acos(const csReal& a)
   csReal x = a;
   x.precision = 0;
   if (x.negativeSign() ? (csReal(0L) - x) > csReal(1L) : x > csReal(1L))
-    return csReal(0L);
+    CSARITHMETIC::csRaiseDomainError();
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
   csReal v = CSMUTILS::piAt(places) / 2 - asin(a);
@@ -1365,7 +1371,7 @@ CS_FORCE_INLINE csReal ln(const csReal& a)
   csReal x = a;
   x.precision = 0;
   if (x.isZero() || x.negativeSign())
-    return csReal(0L);
+    CSARITHMETIC::csRaiseDomainError();
   return CSMUTILS::finish(CSMUTILS::lnAt(x, places), places, a.precision);
 }
 
@@ -1380,7 +1386,7 @@ CS_FORCE_INLINE csReal log10(const csReal& a)
   csReal x = a;
   x.precision = 0;
   if (x.isZero() || x.negativeSign())
-    return csReal(0L);
+    CSARITHMETIC::csRaiseDomainError();
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
   csReal v = CSMUTILS::lnAt(x, places + 2) / CSMUTILS::lnAt(csReal(10L), places + 2);
@@ -1393,7 +1399,7 @@ CS_FORCE_INLINE csReal log2(const csReal& a)
   csReal x = a;
   x.precision = 0;
   if (x.isZero() || x.negativeSign())
-    return csReal(0L);
+    CSARITHMETIC::csRaiseDomainError();
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
   csReal v = CSMUTILS::lnAt(x, places + 2) / CSMUTILS::ln2At(places + 2);
@@ -1413,7 +1419,11 @@ CS_FORCE_INLINE csReal pow(const csReal& a, const csReal& b)
   if (base.isZero()) {
     if (whole && ip.isZero())
       return CSMUTILS::finish(csReal(1L), places, prec);
-    return csReal(0L);
+    if (whole && !ip.negativeSign())
+      return CSMUTILS::finish(csReal(0L), places, prec);
+    if (whole)
+      CSARITHMETIC::csRaiseDivisionByZero();
+    CSARITHMETIC::csRaiseDomainError();
   }
   if (whole) {
     CSMUTILS::PrecRestore restore;
@@ -1431,13 +1441,13 @@ CS_FORCE_INLINE csReal pow(const csReal& a, const csReal& b)
       r = -r;
     if (expNeg) {
       if (r.isZero())
-        return csReal(0L);
+        CSARITHMETIC::csRaiseDivisionByZero();
       r = csReal(1L) / r;
     }
     return CSMUTILS::finish(r, places, prec);
   }
   if (base.negativeSign())
-    return csReal(0L);
+    CSARITHMETIC::csRaiseDomainError();
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
   csReal w = expv * CSMUTILS::lnAt(base, places + 2);
@@ -1560,7 +1570,7 @@ CS_FORCE_INLINE csComplex root(const csComplex& a, long n)
   int places = CSMUTILS::placesOf2(a.real, a.imag);
   long prec = CSMUTILS::precField2(a.real, a.imag);
   if (n == 0)
-    return csComplex(0L);
+    CSARITHMETIC::csRaiseDomainError();
   bool invert = false;
   long order = n;
   if (order < 0) {
@@ -1577,8 +1587,10 @@ CS_FORCE_INLINE csComplex root(const csComplex& a, long n)
     return csComplex(0L);
   if (order == 1) {
     csComplex r = CSMUTILS::finished(z.real, z.imag, places, prec);
-    if (!invert || r.isZero())
+    if (!invert)
       return r;
+    if (r.isZero())
+      CSARITHMETIC::csRaiseDivisionByZero();
     CSMUTILS::PrecRestore restore;
     CSARITHMETIC::setRealPrecision(places + 4);
     r = csComplex(1L) / r;
@@ -1586,8 +1598,10 @@ CS_FORCE_INLINE csComplex root(const csComplex& a, long n)
   }
   csComplex r = CSMUTILS::newtonRoot(z, order, places);
   r = CSMUTILS::finished(r.real, r.imag, places, prec);
-  if (!invert || r.isZero())
+  if (!invert)
     return r;
+  if (r.isZero())
+    CSARITHMETIC::csRaiseDivisionByZero();
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
   r = csComplex(1L) / r;
@@ -1619,7 +1633,7 @@ CS_FORCE_INLINE csComplex ln(const csComplex& a)
 {
   csComplex z = a;
   if (z.isZero())
-    return csComplex(0L);
+    CSARITHMETIC::csRaiseDomainError();
   if (z.isReal() && !z.real.negativeSign())
     return csComplex(ln(z.real));
   int places = CSMUTILS::placesOf2(z.real, z.imag);
@@ -1637,7 +1651,7 @@ CS_FORCE_INLINE csComplex log10(const csComplex& a)
 {
   csComplex z = a;
   if (z.isZero())
-    return csComplex(0L);
+    CSARITHMETIC::csRaiseDomainError();
   int places = CSMUTILS::placesOf2(z.real, z.imag);
   long prec = CSMUTILS::precField2(z.real, z.imag);
   csComplex w = ln(z);
@@ -1651,7 +1665,7 @@ CS_FORCE_INLINE csComplex log2(const csComplex& a)
 {
   csComplex z = a;
   if (z.isZero())
-    return csComplex(0L);
+    CSARITHMETIC::csRaiseDomainError();
   int places = CSMUTILS::placesOf2(z.real, z.imag);
   long prec = CSMUTILS::precField2(z.real, z.imag);
   csComplex w = ln(z);
@@ -1668,7 +1682,11 @@ CS_FORCE_INLINE csComplex pow(const csComplex& a, const csComplex& b)
   if (base.isZero()) {
     if (expv.isZero())
       return csComplex(1L);
-    return csComplex(0L);
+    if (expv.isReal() && !expv.real.negativeSign())
+      return csComplex(0L);
+    if (expv.isReal())
+      CSARITHMETIC::csRaiseDivisionByZero();
+    CSARITHMETIC::csRaiseDomainError();
   }
   if (expv.isReal()) {
     csReal ip = expv.real.integer();
@@ -1724,7 +1742,7 @@ CS_FORCE_INLINE csComplex tan(const csComplex& a)
   csComplex s = sin(a);
   csComplex c = cos(a);
   if (c.isZero())
-    return csComplex(0L);
+    CSARITHMETIC::csRaiseDivisionByZero();
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
   csComplex q = s / c;
@@ -1770,7 +1788,7 @@ CS_FORCE_INLINE csComplex atan(const csComplex& a)
   csComplex unit = csComplex::imaginaryUnit();
   csComplex den = unit - z;
   if (den.isZero())
-    return csComplex(0L);
+    CSARITHMETIC::csRaiseDivisionByZero();
   csComplex w = ln((unit + z) / den);
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
@@ -1835,7 +1853,7 @@ CS_FORCE_INLINE csComplex tanh(const csComplex& a)
   csComplex sh = sinh(a);
   csComplex ch = cosh(a);
   if (ch.isZero())
-    return csComplex(0L);
+    CSARITHMETIC::csRaiseDivisionByZero();
   CSMUTILS::PrecRestore restore;
   CSARITHMETIC::setRealPrecision(places + 4);
   csComplex q = sh / ch;

@@ -6,7 +6,7 @@ La version publiée ici est [v1](v1).
 
 Les fonctions de calcul sont dans le namespace `CSMATH`. Les utilitaires sont dans `CSMATH::CSMUTILS`. Les corps sont dans l'en-tête et forcés en inline : inclure `csMath.h` suffit pour les appeler.
 
-La précision est celle des réels, `realPrecision()`, plus le supplément porté par l'argument. Un réel non défini (racine paire d'un négatif, logarithme d'un nombre non positif) vaut zéro. Le même nombre, vu comme un complexe, suit la branche principale.
+La précision est celle des réels, `realPrecision()`, plus le supplément porté par l'argument. Chaque thread a la sienne : `setRealPrecision` ne change que le thread appelant. Une division par zéro, une racine paire d'un négatif ou un logarithme d'un nombre non positif lève `CSARITHMETIC::csError`. Le même nombre, vu comme un complexe, suit la branche principale.
 
 ## Fonctions
 

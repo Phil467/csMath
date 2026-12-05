@@ -2,10 +2,12 @@
 #define CSMATH_STATIC
 #include "csMath.h"
 
+#include <chrono>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
+#include <thread>
 
 using namespace CSARITHMETIC;
 using namespace CSMATH;
@@ -24,6 +26,19 @@ static bool nearDouble(const csReal& a, double expected, double tol)
 {
   double g = a.toDouble();
   return std::fabs(g - expected) <= tol;
+}
+
+template<class F>
+static bool throwsKind(F fn, csError::Kind kind)
+{
+  try {
+    fn();
+  } catch (const csError& error) {
+    return error.kind() == kind;
+  } catch (...) {
+    return false;
+  }
+  return false;
 }
 
 int main()
@@ -63,14 +78,14 @@ int main()
     check(threeB.toLong() == 3000000000L, "toLong 3e9");
 
   check(sqrt(csReal(4L)).toLong() == 2, "sqrt 4");
-  check(sqrt(csReal(-4L)).isZero(), "sqrt negatif");
+  check(throwsKind([]{ (void)sqrt(csReal(-4L)); }, csError::domain), "sqrt negatif");
   check(nearDouble(sqrt(csReal(2L)), std::sqrt(2.0), 1e-12), "sqrt 2");
   check(cbrt(csReal(27L)).toLong() == 3, "cbrt 27");
   check(cbrt(csReal(-8L)).toLong() == -2, "cbrt -8");
   check(root(csReal(32L), 5).toLong() == 2, "racine 5 de 32");
   check(root(csReal(81L), 4).toLong() == 3, "racine 4 de 81");
   check(nearDouble(root(csReal(16L), -2), 0.25, 1e-12), "racine -2");
-  check(root(csReal(-8L), 2).isZero(), "racine paire negative");
+  check(throwsKind([]{ (void)root(csReal(-8L), 2); }, csError::domain), "racine paire negative");
 
   check(sin(csReal(0L)).isZero(), "sin 0");
   check(nearDouble(cos(csReal(0L)), 1.0, 1e-12), "cos 0");
@@ -107,6 +122,26 @@ int main()
   csComplex fl(-1.5, 2.2);
   check(floor(fl).real.toLong() == -2 && floor(fl).imag.toLong() == 2, "floor complexe");
   check(ceil(fl).real.toLong() == -1 && ceil(fl).imag.toLong() == 3, "ceil complexe");
+
+  check(throwsKind([]{ csInteger n(1); (void)(n / csInteger(0LL)); }, csError::divisionByZero), "division entiere");
+  check(throwsKind([]{ (void)(csReal(1L) / csReal(0L)); }, csError::divisionByZero), "division reelle");
+  check(throwsKind([]{ csRational q((size_t)1, (size_t)1); (void)(q / csRational((size_t)0, (size_t)1)); }, csError::divisionByZero), "division rationnelle");
+  check((csReal(8L) / csReal(2L)).toLong() == 4, "division reelle 8/2");
+  check(throwsKind([]{ (void)ln(csReal(0L)); }, csError::domain), "ln 0");
+  check(throwsKind([]{ (void)ln(csReal(-2L)); }, csError::domain), "ln negatif");
+  check(ln(csReal(1L)).isZero(), "ln 1 encore");
+
+  setRealPrecision(40);
+  int other = 0;
+  std::thread worker([&other]{
+    setRealPrecision(80);
+    std::this_thread::sleep_for(std::chrono::milliseconds(40));
+    other = realPrecision();
+  });
+  std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  int mine = realPrecision();
+  worker.join();
+  check(mine == 40 && other == 80, "precision par thread");
 
   if (fails) {
     std::cout << fails << " echec(s)\n";
