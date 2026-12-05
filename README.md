@@ -1,43 +1,30 @@
 # csMath
 
-Fonctions élémentaires sur les `csReal` et les `csComplex` de [csArithmetic](https://github.com/Phil467/csArithmetic), édition Opt-13. Les racines passent par la racine entière de Newton : les bits connus doublent à chaque pas, et chaque pas ne divise qu'une tranche du nombre. Les arguments sont en radians.
+[![build](https://github.com/Phil467/csMath/actions/workflows/build.yml/badge.svg)](https://github.com/Phil467/csMath/actions/workflows/build.yml)
 
-Les fonctions de calcul sont dans le namespace `CSMATH`. Les utilitaires sont dans `CSMATH::CSMUTILS`. Les corps sont dans l'en-tête et forcés en inline : inclure `csMath.h` suffit pour les appeler.
-
-La précision est celle des réels, `realPrecision()`, plus le supplément porté par l'argument. Chaque thread a la sienne : `setRealPrecision` ne change que le thread appelant. Une division par zéro, une racine paire d'un négatif ou un logarithme d'un nombre non positif lève `CSARITHMETIC::csError`. Le même nombre, vu comme un complexe, suit la branche principale.
-
-## Fonctions
-
-Chaque fonction existe pour `csReal` et pour `csComplex`, sauf `pi`, `e` et `hypot` de deux complexes, qui renvoient un réel.
-
-`sqrt`, `cbrt`, `root`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `ln`, `log`, `log10`, `log2`, `pow`, `sinh`, `cosh`, `tanh`, `hypot`, `floor`, `ceil`, `pi`, `e`.
-
-`log` est le logarithme naturel, comme `ln`.
-
-## Contenu
-
-| Chemin | Rôle |
-|---|---|
-| [csMath.h](csMath.h) | Déclarations et corps inline |
-| [csMath.cpp](csMath.cpp) | Ancre quelques copies hors ligne dans la bibliothèque |
-| [tests/csMathSmoke.cpp](tests/csMathSmoke.cpp) | Essai de fumée |
-| [lib/linux/libcsMath.a](lib/linux/libcsMath.a) | Archive statique Linux x86_64, g++ |
-| [lib/windows/libcsMath.a](lib/windows/libcsMath.a) | Archive statique MinGW UCRT64 |
-| [lib/windows/csMath.dll](lib/windows/csMath.dll) | DLL Windows |
-| [lib/windows/libcsMath.dll.a](lib/windows/libcsMath.dll.a) | Bibliothèque d'import de la DLL |
-| [lib/android/arm64-v8a/libcsMath.a](lib/android/arm64-v8a/libcsMath.a) | Archive statique Android arm64, API 21, pour Cxxdroid |
-
-Les archives sont petites. Le calcul est dans l'en-tête. L'archive garde une copie hors ligne de `sqrt`, `cbrt`, `root`, `sin`, `cos`, `exp`, `ln` et `pow`.
-
-## Compilation
-
-Il faut les en-têtes et la bibliothèque de csArithmetic Opt-13 (`csArithmetic.h`, `csArithmeticOpt13.h`). L'en-tête `csMath.h` se place à côté du source.
-
-Pour l'archive statique, définir `CSARITHMETIC_STATIC` et `CSMATH_STATIC` avant les en-têtes.
+Elementary functions on the `csReal` and `csComplex` types of [csArithmetic](https://github.com/Phil467/csArithmetic), edition Opt-13.
 
 ```cpp
+sqrt(csReal(2L))
+```
+
+Real roots use the integer Newton iteration: known bits double at each step, and each step divides only a slice of the number. Arguments are in radians. The function bodies stay in the header and are forced inline. `csMath.cpp` only anchors an out-of-line copy of `sqrt`, `cbrt`, `root`, `sin`, `cos`, `exp`, `ln` and `pow`.
+
+Calculations are in the namespace `CSMATH`. Utilities are in `CSMATH::CSMUTILS`. Precision is the real precision, `realPrecision()`, plus any extra digits carried by the argument. Each thread has its own: `setRealPrecision` changes only the calling thread. Division by zero, an even root of a negative, or a logarithm of a non-positive real raises `CSARITHMETIC::csError`. The same number, read as a complex, follows the principal branch.
+
+The header does not include `<iostream>` and does not import `namespace std`.
+
+## Example
+
+[`examples/sqrt2.cpp`](examples/sqrt2.cpp)
+
+```cpp
+#ifndef CSARITHMETIC_STATIC
 #define CSARITHMETIC_STATIC
+#endif
+#ifndef CSMATH_STATIC
 #define CSMATH_STATIC
+#endif
 #include "csMath.h"
 
 using namespace CSARITHMETIC;
@@ -51,28 +38,72 @@ int main()
 }
 ```
 
-Un entier nu, comme dans `sqrt(2)`, est pris par `sqrt` de la bibliothèque C. Écrire `CSMATH::sqrt(csReal(2L))`. `csReal(0)` est ambigu : écrire `csReal(0L)`.
+A bare integer, as in `sqrt(2)`, is taken by the C library `sqrt`. Write `CSMATH::sqrt(csReal(2L))`. `csReal(0)` is ambiguous: write `csReal(0L)`.
 
-Linux, x86_64, g++ :
+## Functions
+
+Each function exists for `csReal` and for `csComplex`, except `pi`, `e` and `hypot` of two complexes, which return a real.
+
+`sqrt`, `cbrt`, `root`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `ln`, `log`, `log10`, `log2`, `pow`, `sinh`, `cosh`, `tanh`, `hypot`, `floor`, `ceil`, `pi`, `e`.
+
+`log` is the natural logarithm, as `ln`.
+
+## Build
+
+CMake, from the repository root. `CSARITHMETIC_DIR` is the Opt-13 directory of csArithmetic (`opt/csArithmeticOpt-13`). When the two repositories are cloned side by side, the default path is that directory.
 
 ```text
-g++ -std=c++17 -O2 -DNDEBUG -DCSARITHMETIC_STATIC -DCSMATH_STATIC -I. -I<csArithmeticOpt-13> essai.cpp lib/linux/libcsMath.a <csArithmeticOpt-13>/build/linux/libcsArithmeticOpt13.a
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/sqrt2
 ```
 
-Windows, MinGW UCRT64, en statique :
+The prebuilt archives are static libraries. `CSARITHMETIC_STATIC` and `CSMATH_STATIC` are defined in the example before the header.
+
+Linux, x86_64, g++:
 
 ```text
-g++ -std=c++17 -O2 -DNDEBUG -DCSARITHMETIC_STATIC -DCSMATH_STATIC -I. -I<csArithmeticOpt-13> essai.cpp -L. -lcsMath -lcsArithmeticOpt13
+g++ -std=c++17 -O2 -DNDEBUG -I. -I../csArithmetic/opt/csArithmeticOpt-13 examples/sqrt2.cpp lib/linux/libcsMath.a ../csArithmetic/opt/csArithmeticOpt-13/build/linux/libcsArithmeticOpt13.a
 ```
 
-Windows, avec la DLL : ne pas définir `CSARITHMETIC_STATIC`, lier `libcsMath.dll.a` et `libcsArithmetic.a`, et laisser `csMath.dll` et `csArithmetic.dll` à côté de l'exécutable.
+Windows, MinGW UCRT64, with `lib/windows/libcsMath.a` and `build/windows/libcsArithmeticOpt13.a`.
 
-Cxxdroid, les en-têtes et `libcsMath.a` à côté du source, avec l'archive d'arithmétique :
+Windows, with the DLL: do not define `CSARITHMETIC_STATIC`, link `lib/windows/libcsMath.dll.a` and the arithmetic import library, and keep `csMath.dll` and `csArithmetic.dll` next to the executable.
+
+Android arm64, API 21, with the headers and `lib/android/arm64-v8a/libcsMath.a` next to the source, and the arithmetic archive:
 
 ```text
 -std=c++17 -DCSARITHMETIC_STATIC -DCSMATH_STATIC -I. -L. -lcsMath -lcsArithmetic
 ```
 
-## Licence
+To rebuild the csMath archive from this directory:
 
-Licence MIT, dans [LICENSE](LICENSE). Usage, copie, modification et redistribution sont permis, y compris dans un programme commercial. La notice de copyright et le texte de la licence restent joints aux copies. Les versions modifiées n'ont pas à être publiées.
+```text
+g++ -std=c++17 -O2 -DNDEBUG -DCS_STATIC_LIB -DCSARITHMETIC_STATIC -DCSMATH_STATIC -I. -I<csArithmeticOpt-13> -c csMath.cpp -o csMath.o
+ar rcs libcsMath.a csMath.o
+```
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| [csMath.h](csMath.h) | Declarations and inline bodies |
+| [csMath.cpp](csMath.cpp) | Out-of-line anchors in the archive |
+| [examples/sqrt2.cpp](examples/sqrt2.cpp) | The example above |
+| [tests/csMathSmoke.cpp](tests/csMathSmoke.cpp) | Smoke test |
+| [CMakeLists.txt](CMakeLists.txt) | Both libraries and the two programs |
+| [lib/linux/libcsMath.a](lib/linux/libcsMath.a) | Static archive, Linux x86_64, g++ |
+| [lib/windows/libcsMath.a](lib/windows/libcsMath.a) | Static archive, MinGW UCRT64 |
+| [lib/windows/csMath.dll](lib/windows/csMath.dll) | Windows DLL |
+| [lib/windows/libcsMath.dll.a](lib/windows/libcsMath.dll.a) | Import library for the DLL |
+| [lib/android/arm64-v8a/libcsMath.a](lib/android/arm64-v8a/libcsMath.a) | Static archive, Android arm64, API 21 |
+
+## License
+
+[MIT](LICENSE). Copyright Philippe Levang Azeufack.
+
+A program that uses the library may stay closed. Keep this copyright notice and the MIT text with the library.
+
+## À propos
+
+Fonctions élémentaires sur les réels et les complexes de csArithmetic. Les corps restent dans l'en-tête. La précision et les erreurs sont celles de l'arithmétique : une précision par thread, et `CSARITHMETIC::csError` pour une division par zéro ou un réel hors domaine.

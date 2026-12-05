@@ -1,0 +1,23 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Phil467/csArithmetic
+          path: third_party/csArithmetic
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCSARITHMETIC_DIR=${{ github.workspace }}/third_party/csArithmetic/opt/csArithmeticOpt-13
+      - name: Build
+        run: cmake --build build
+      - name: Square root of two
+        run: ./build/sqrt2
+      - name: Smoke test
+        run: ./build/csMathSmoke

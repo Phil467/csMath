@@ -1,5 +1,9 @@
+#ifndef CSARITHMETIC_STATIC
 #define CSARITHMETIC_STATIC
+#endif
+#ifndef CSMATH_STATIC
 #define CSMATH_STATIC
+#endif
 #include "csMath.h"
 
 #include <chrono>
