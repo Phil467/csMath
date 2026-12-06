@@ -2,7 +2,7 @@
 
 [![build](https://github.com/Phil467/csMath/actions/workflows/build.yml/badge.svg)](https://github.com/Phil467/csMath/actions/workflows/build.yml)
 
-Elementary functions on the `csReal` and `csComplex` types of [csArithmetic](https://github.com/Phil467/csArithmetic), edition Opt-13.
+Elementary functions on the `csReal` and `csComplex` types of [csArithmetic](https://github.com/Phil467/csArithmetic), edition Opt-15.
 
 ```cpp
 sqrt(csReal(2L))
@@ -50,7 +50,7 @@ Each function exists for `csReal` and for `csComplex`, except `pi`, `e` and `hyp
 
 ## Build
 
-CMake, from the repository root. `CSARITHMETIC_DIR` is the Opt-13 directory of csArithmetic (`opt/csArithmeticOpt-13`). When the two repositories are cloned side by side, the default path is that directory.
+CMake, from the repository root. `CSARITHMETIC_DIR` is the Opt-15 directory of csArithmetic (`opt/csArithmeticOpt-15`). When the two repositories are cloned side by side, the default path is that directory.
 
 ```text
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -63,23 +63,23 @@ The prebuilt archives are static libraries. `CSARITHMETIC_STATIC` and `CSMATH_ST
 Linux, x86_64, g++:
 
 ```text
-g++ -std=c++17 -O2 -DNDEBUG -I. -I../csArithmetic/opt/csArithmeticOpt-13 examples/sqrt2.cpp lib/linux/libcsMath.a ../csArithmetic/opt/csArithmeticOpt-13/build/linux/libcsArithmeticOpt13.a
+g++ -std=c++17 -O2 -DNDEBUG -mavx2 -mfma -I. -I../csArithmetic/opt/csArithmeticOpt-15 examples/sqrt2.cpp lib/linux/libcsMath.a ../csArithmetic/opt/csArithmeticOpt-15/build/linux/libcsArithmeticOpt15.a
 ```
 
-Windows, MinGW UCRT64, with `lib/windows/libcsMath.a` and `build/windows/libcsArithmeticOpt13.a`.
+Windows, MinGW UCRT64, with `lib/windows/libcsMath.a` and `build/windows/libcsArithmeticOpt15.a`.
 
-Windows, with the DLL: do not define `CSARITHMETIC_STATIC`, link `lib/windows/libcsMath.dll.a` and the arithmetic import library, and keep `csMath.dll` and `csArithmetic.dll` next to the executable.
+Windows, with the csMath DLL: do not define `CSMATH_STATIC`, link `lib/windows/libcsMath.dll.a` and `build/windows/libcsArithmeticOpt15.a`, and keep `csMath.dll` next to the executable. The arithmetic archive is static, so `CSARITHMETIC_STATIC` stays defined.
 
 Android arm64, API 21, with the headers and `lib/android/arm64-v8a/libcsMath.a` next to the source, and the arithmetic archive:
 
 ```text
--std=c++17 -DCSARITHMETIC_STATIC -DCSMATH_STATIC -I. -L. -lcsMath -lcsArithmetic
+-std=c++17 -DCSARITHMETIC_STATIC -DCSMATH_STATIC -I. -L. -lcsMath -lcsArithmeticOpt15
 ```
 
 To rebuild the csMath archive from this directory:
 
 ```text
-g++ -std=c++17 -O2 -DNDEBUG -DCS_STATIC_LIB -DCSARITHMETIC_STATIC -DCSMATH_STATIC -I. -I<csArithmeticOpt-13> -c csMath.cpp -o csMath.o
+g++ -std=c++17 -O2 -DNDEBUG -DCS_STATIC_LIB -DCSARITHMETIC_STATIC -DCSMATH_STATIC -I. -I<csArithmeticOpt-15> -c csMath.cpp -o csMath.o
 ar rcs libcsMath.a csMath.o
 ```
 
