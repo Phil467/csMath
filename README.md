@@ -2,7 +2,7 @@
 
 [![build](https://github.com/Phil467/csMath/actions/workflows/build.yml/badge.svg)](https://github.com/Phil467/csMath/actions/workflows/build.yml)
 
-Elementary functions on the `csReal` and `csComplex` types of [csArithmetic](https://github.com/Phil467/csArithmetic), edition Opt-15.
+Elementary functions on every numeric type of [csArithmetic](https://github.com/Phil467/csArithmetic), edition Opt-15: integer, rational, real, complex and rational complex.
 
 ```cpp
 sqrt(csReal(2L))
@@ -42,7 +42,7 @@ A bare integer, as in `sqrt(2)`, is taken by the C library `sqrt`. Write `CSMATH
 
 ## Functions
 
-Each function exists for `csReal` and for `csComplex`, except `pi`, `e` and `hypot` of two complexes, which return a real.
+Each function accepts an integer, a rational, a real, a complex and a rational complex. `pi` and `e` return a real. `hypot` returns a real. The square root, the cube root and the n-th root of an integer use the integer root and return an integer. A negative order on that integer root is a domain error; cast the integer to a real for the reciprocal root. An integer power uses the integer or the rational product and returns a rational. The other functions convert to a real or a complex and return that type. The values convert to one another, so `sqrt((csReal)n)` is the real square root of an integer.
 
 `sqrt`, `cbrt`, `root`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `ln`, `log`, `log10`, `log2`, `pow`, `sinh`, `cosh`, `tanh`, `hypot`, `floor`, `ceil`, `pi`, `e`.
 
@@ -106,4 +106,4 @@ A program that uses the library may stay closed. Keep this copyright notice and 
 
 ## À propos
 
-Fonctions élémentaires sur les réels et les complexes de csArithmetic. Les corps restent dans l'en-tête. La précision et les erreurs sont celles de l'arithmétique : une précision par thread, et `CSARITHMETIC::csError` pour une division par zéro ou un réel hors domaine.
+Fonctions élémentaires sur tous les types numériques de csArithmetic : entier, rationnel, réel, complexe et complexe rationnel. Les corps restent dans l'en-tête. La racine d'un entier est la racine entière. Les autres fonctions passent par un réel ou un complexe. La précision et les erreurs sont celles de l'arithmétique : une précision par thread, et `CSARITHMETIC::csError` pour une division par zéro ou une valeur hors domaine.

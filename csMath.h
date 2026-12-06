@@ -1882,4 +1882,250 @@ CS_FORCE_INLINE csComplex ceil(const csComplex& a)
   return csComplex(ceil(a.real), ceil(a.imag));
 }
 
+namespace CSMUTILS
+{
+CS_FORCE_INLINE bool csExponentFits(const csInteger& exponent, size_t& out)
+{
+  if (exponent.bitCount() > 63)
+    return false;
+  out = (size_t)exponent.toLongLong();
+  return true;
+}
+
+CS_FORCE_INLINE csRational csPowRational(csRational base, size_t exponent)
+{
+  csRational result((long)1);
+  while (exponent)
+  {
+    if (exponent & 1u)
+      result = result * base;
+    exponent >>= 1;
+    if (exponent)
+      base = base * base;
+  }
+  return result;
+}
+}
+
+#define CS_MATH_THROUGH_REAL(fn) \
+  CS_FORCE_INLINE csReal fn(const csInteger& a) { return fn(csReal(a)); } \
+  CS_FORCE_INLINE csReal fn(const csRational& a) { return fn((csReal)a); } \
+  CS_FORCE_INLINE csComplex fn(const csComplex_q& a) { return fn(csComplex(a)); }
+
+CS_MATH_THROUGH_REAL(sin)
+CS_MATH_THROUGH_REAL(cos)
+CS_MATH_THROUGH_REAL(tan)
+CS_MATH_THROUGH_REAL(asin)
+CS_MATH_THROUGH_REAL(acos)
+CS_MATH_THROUGH_REAL(atan)
+CS_MATH_THROUGH_REAL(exp)
+CS_MATH_THROUGH_REAL(ln)
+CS_MATH_THROUGH_REAL(log)
+CS_MATH_THROUGH_REAL(log10)
+CS_MATH_THROUGH_REAL(log2)
+CS_MATH_THROUGH_REAL(sinh)
+CS_MATH_THROUGH_REAL(cosh)
+CS_MATH_THROUGH_REAL(tanh)
+
+#undef CS_MATH_THROUGH_REAL
+
+CS_FORCE_INLINE csInteger sqrt(const csInteger& a)
+{
+  return csIntegerSquareRoot(a);
+}
+
+CS_FORCE_INLINE csReal sqrt(const csRational& a)
+{
+  return sqrt((csReal)a);
+}
+
+CS_FORCE_INLINE csComplex sqrt(const csComplex_q& a)
+{
+  return sqrt(csComplex(a));
+}
+
+CS_FORCE_INLINE csInteger cbrt(const csInteger& a)
+{
+  if (a.isNegative())
+    return -csIntegerNthRoot(a.absolute(), 3);
+  return csIntegerNthRoot(a, 3);
+}
+
+CS_FORCE_INLINE csReal cbrt(const csRational& a)
+{
+  return cbrt((csReal)a);
+}
+
+CS_FORCE_INLINE csComplex cbrt(const csComplex_q& a)
+{
+  return cbrt(csComplex(a));
+}
+
+CS_FORCE_INLINE csInteger root(const csInteger& a, long n)
+{
+  if (n == 0 || n < 0)
+    CSARITHMETIC::csRaiseDomainError();
+  if (n == 1)
+    return a;
+  if (a.isNegative())
+  {
+    if ((n & 1) == 0)
+      CSARITHMETIC::csRaiseDomainError();
+    return -csIntegerNthRoot(a.absolute(), n);
+  }
+  if (n == 2)
+    return csIntegerSquareRoot(a);
+  return csIntegerNthRoot(a, n);
+}
+
+CS_FORCE_INLINE csReal root(const csRational& a, long n)
+{
+  return root((csReal)a, n);
+}
+
+CS_FORCE_INLINE csComplex root(const csComplex_q& a, long n)
+{
+  return root(csComplex(a), n);
+}
+
+CS_FORCE_INLINE csRational pow(const csInteger& a, const csInteger& b)
+{
+  bool neg = b.isNegative();
+  size_t exponent = 0;
+  if (!CSMUTILS::csExponentFits(neg ? b.absolute() : b, exponent))
+    return (csRational)pow(csReal(a), csReal(b));
+  csRational result = a.power(exponent).toRational();
+  if (!neg)
+    return result;
+  if (result.isZero())
+    CSARITHMETIC::csRaiseDivisionByZero();
+  return csRational((long)1) / result;
+}
+
+CS_FORCE_INLINE csRational pow(const csRational& a, const csInteger& b)
+{
+  bool neg = b.isNegative();
+  size_t exponent = 0;
+  if (!CSMUTILS::csExponentFits(neg ? b.absolute() : b, exponent))
+    return (csRational)pow((csReal)a, csReal(b));
+  csRational result = CSMUTILS::csPowRational(a, exponent);
+  if (!neg)
+    return result;
+  if (result.isZero())
+    CSARITHMETIC::csRaiseDivisionByZero();
+  return csRational((long)1) / result;
+}
+
+CS_FORCE_INLINE csReal pow(const csInteger& a, const csRational& b)
+{
+  csInteger exponent(b);
+  csRational back = exponent.toRational();
+  csRational copy = b;
+  if (copy == back)
+    return csReal(pow(a, exponent));
+  return pow(csReal(a), (csReal)b);
+}
+
+CS_FORCE_INLINE csReal pow(const csRational& a, const csRational& b)
+{
+  return pow((csReal)a, (csReal)b);
+}
+
+CS_FORCE_INLINE csComplex pow(const csComplex_q& a, const csComplex_q& b)
+{
+  return pow(csComplex(a), csComplex(b));
+}
+
+CS_FORCE_INLINE csComplex pow(const csInteger& a, const csComplex& b)
+{
+  return pow(csComplex(a), b);
+}
+
+CS_FORCE_INLINE csComplex pow(const csRational& a, const csComplex& b)
+{
+  return pow(csComplex(a), b);
+}
+
+CS_FORCE_INLINE csComplex pow(const csComplex& a, const csInteger& b)
+{
+  return pow(a, csComplex(b));
+}
+
+CS_FORCE_INLINE csComplex pow(const csComplex& a, const csRational& b)
+{
+  return pow(a, csComplex(b));
+}
+
+CS_FORCE_INLINE csReal atan2(const csInteger& y, const csInteger& x)
+{
+  return atan2(csReal(y), csReal(x));
+}
+
+CS_FORCE_INLINE csReal atan2(const csRational& y, const csRational& x)
+{
+  return atan2((csReal)y, (csReal)x);
+}
+
+CS_FORCE_INLINE csComplex atan2(const csComplex_q& y, const csComplex_q& x)
+{
+  return atan2(csComplex(y), csComplex(x));
+}
+
+CS_FORCE_INLINE csReal hypot(const csInteger& x, const csInteger& y)
+{
+  return sqrt(csReal(x * x + y * y));
+}
+
+CS_FORCE_INLINE csReal hypot(const csRational& x, const csRational& y)
+{
+  return hypot((csReal)x, (csReal)y);
+}
+
+CS_FORCE_INLINE csReal hypot(const csComplex_q& x, const csComplex_q& y)
+{
+  return hypot(csComplex(x), csComplex(y));
+}
+
+CS_FORCE_INLINE csInteger floor(const csInteger& a)
+{
+  return a;
+}
+
+CS_FORCE_INLINE csInteger ceil(const csInteger& a)
+{
+  return a;
+}
+
+CS_FORCE_INLINE csInteger floor(const csRational& a)
+{
+  csInteger q(a);
+  csRational copy = a;
+  if (!copy.negativeSign())
+    return q;
+  if (!(copy == q.toRational()))
+    return q - csInteger(1LL);
+  return q;
+}
+
+CS_FORCE_INLINE csInteger ceil(const csRational& a)
+{
+  csInteger q(a);
+  csRational copy = a;
+  if (copy.negativeSign() || copy.isZero())
+    return q;
+  if (!(copy == q.toRational()))
+    return q + csInteger(1LL);
+  return q;
+}
+
+CS_FORCE_INLINE csComplex_q floor(const csComplex_q& a)
+{
+  return csComplex_q(floor(a.real), floor(a.imag));
+}
+
+CS_FORCE_INLINE csComplex_q ceil(const csComplex_q& a)
+{
+  return csComplex_q(ceil(a.real), ceil(a.imag));
+}
+
 }
