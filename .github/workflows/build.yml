@@ -14,7 +14,7 @@ jobs:
           repository: Phil467/csArithmetic
           path: third_party/csArithmetic
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCSARITHMETIC_DIR=${{ github.workspace }}/third_party/csArithmetic/opt/csArithmeticOpt-15
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCSARITHMETIC_DIR=${{ github.workspace }}/third_party/csArithmetic/opt/csArithmeticOpt-16
       - name: Build
         run: cmake --build build
       - name: Square root of two
